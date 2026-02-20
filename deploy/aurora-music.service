@@ -1,0 +1,19 @@
+[Unit]
+Description=Aurora Player Backend
+After=network.target
+
+[Service]
+Type=simple
+User=www
+Group=www
+WorkingDirectory=/www/wwwroot/joker233.top/_music_app
+ExecStart=/www/wwwroot/joker233.top/_music_app/.venv/bin/python /www/wwwroot/joker233.top/_music_app/server.py --port 8001 --base-path /music --songs-dir /www/wwwroot/joker233.top/_music_app/songs
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+Environment=UPLOAD_LOCK_KEY=change_me_to_private_key
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

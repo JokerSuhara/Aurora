@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora Player - 歌单网站</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="left-collapsed" data-base-path="">
+  <div id="preloader" class="preloader">
+    <div class="preloader-card">
+      <p class="preloader-brand">Aurora Player</p>
+      <h2>正在准备你的音乐空间</h2>
+      <div class="preloader-bar">
+        <span id="preloaderProgress"></span>
+      </div>
+      <p id="preloaderText" class="preloader-text">初始化播放器...</p>
+    </div>
+  </div>
+
+  <div class="bg-bubble bg-bubble-a"></div>
+  <div class="bg-bubble bg-bubble-b"></div>
+  <div class="bg-bubble bg-bubble-c"></div>
+
+  <div class="app-shell">
+    <aside id="playlistPanel" class="playlist-panel card">
+      <div class="panel-header">
+        <div>
+          <h1>Aurora</h1>
+          <p>白色基调，轻盈高效的歌单体验</p>
+        </div>
+      </div>
+
+      <div class="playlist-toolbar">
+        <div class="section-title">歌单列表</div>
+        <button id="addPlaylistBtn" class="btn btn-soft" type="button">+ 新建歌单</button>
+      </div>
+      <ul id="playlistList" class="playlist-list"></ul>
+
+      <section class="upload-panel">
+        <div class="upload-header">
+          <div class="section-title">上传歌曲</div>
+          <button id="uploadLockBtn" class="upload-lock-trigger" type="button">
+            上传锁：<span id="uploadLockStatus" class="upload-lock-status locked">未解锁</span>
+          </button>
+        </div>
+
+        <div id="uploadDrop" class="upload-drop">
+          <input id="audioInput" type="file" accept="audio/*" multiple hidden />
+          <p class="upload-title">点击或拖拽音频文件到这里</p>
+          <p class="upload-sub">支持 MP3、WAV、M4A 等格式，可一次上传多首</p>
+          <button id="pickAudioBtn" class="btn btn-soft" type="button">选择歌曲</button>
+        </div>
+
+        <div class="upload-meta">
+          <label>
+            上传到歌单
+            <select id="uploadPlaylistSelect"></select>
+          </label>
+          <label>
+            歌手（可选）
+            <input id="artistInput" type="text" placeholder="可帮助在线匹配专辑封面与歌词" />
+          </label>
+          <label>
+            专辑（可选）
+            <input id="albumInput" type="text" placeholder="例如：My Favorites" />
+          </label>
+        </div>
+
+        <ul id="selectedFiles" class="selected-files">
+          <li class="selected-empty">暂未选择文件</li>
+        </ul>
+
+        <div id="uploadProgressWrap" class="upload-progress-wrap" hidden>
+          <div class="upload-progress-bar">
+            <span id="uploadProgressBar"></span>
+          </div>
+          <p id="uploadProgressText" class="upload-progress-text">上传中 0%</p>
+        </div>
+
+        <button id="uploadBtn" class="btn btn-primary" type="button">上传歌曲</button>
+        <p id="uploadTip" class="upload-tip">上传后会自动出现在对应歌单中。</p>
+      </section>
+    </aside>
+    <button id="leftPanelHandleBtn" class="left-handle-btn" type="button" aria-label="收起歌单栏">&lt;</button>
+
+    <div id="leftResizer" class="col-resizer" role="separator" aria-orientation="vertical" aria-label="调整左侧宽度"></div>
+
+    <main class="songs-panel card">
+      <div class="songs-header">
+        <div>
+          <h2 id="playlistTitle">歌单</h2>
+          <p id="playlistDesc">加载中...</p>
+        </div>
+      </div>
+
+      <div id="songList" class="song-list"></div>
+    </main>
+
+    <div id="rightResizer" class="col-resizer" role="separator" aria-orientation="vertical" aria-label="调整右侧宽度"></div>
+
+    <section class="player-stage card">
+      <div class="now-playing">
+        <img id="nowCover" class="now-cover" src="" alt="封面" />
+        <div class="now-meta">
+          <p class="meta-kicker">正在播放</p>
+          <h3 id="nowTitle">还没有播放歌曲</h3>
+          <p id="nowArtist">请选择歌曲开始播放</p>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <button id="prevBtn" class="btn btn-ghost" type="button">上一首</button>
+        <button id="playBtn" class="btn btn-primary" type="button">播放</button>
+        <button id="nextBtn" class="btn btn-ghost" type="button">下一首</button>
+      </div>
+
+      <div class="progress-wrap">
+        <span id="currentTime">00:00</span>
+        <input id="progressRange" type="range" min="0" max="1000" value="0" />
+        <span id="totalTime">00:00</span>
+      </div>
+
+      <div class="secondary-controls">
+        <label class="volume-wrap">
+          音量
+          <input id="volumeRange" type="range" min="0" max="1" step="0.01" value="0.8" />
+        </label>
+        <button id="fullscreenBtn" class="btn btn-ghost" type="button">播放页</button>
+      </div>
+
+      <div class="lyrics-card">
+        <div class="lyrics-header">
+          <span class="lyrics-title">歌词</span>
+          <span id="lyricsStatus" class="lyrics-status">待播放</span>
+        </div>
+        <div id="lyricsContainer" class="lyrics-container">
+          <p class="lyrics-empty">播放歌曲后将自动匹配在线歌词</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="modalRoot" class="modal-root" hidden>
+    <div id="modalBackdrop" class="modal-backdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle" class="modal-title">提示</h3>
+      </div>
+      <p id="modalMessage" class="modal-message"></p>
+      <div id="modalFields" class="modal-fields"></div>
+      <p id="modalError" class="modal-error" hidden></p>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <audio id="audioPlayer" preload="metadata"></audio>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
